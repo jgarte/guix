@@ -16,6 +16,7 @@
 ;;; Copyright © 2023 muradm <mail@muradm.net>
 ;;; Copyright © 2024 Zheng Junjie <873216071@qq.com>
 ;;; Copyright © 2024 Tomas Volf <~@wolfsden.cz>
+;;; Copyright © 2025 Ian Eure <ian@retrospec.tv>
 ;;;
 ;;; This file is part of GNU Guix.
 ;;;
@@ -43,6 +44,7 @@
   #:use-module (gnu system privilege)
   #:use-module (gnu services base)
   #:use-module (gnu services dbus)
+  #:use-module (gnu services desktop)
   #:use-module (gnu packages base)
   #:use-module (gnu packages guile)
   #:use-module (gnu packages xorg)
@@ -209,6 +211,42 @@
   (server-arguments xorg-configuration-server-arguments ;list of strings
                     (default %default-xorg-server-arguments)))
 
+(define (merge-xorg-configurations a b)
+  ;; Find whichever config has a non-default Xorg server.
+  ;; XXX: Is there a better way to find the default value than peeking in a
+  ;; bare configuration?
+  (let* ((default-server (xorg-configuration-server (xorg-configuration)))
+         (config-with-server
+          (or (find
+               (lambda (config)
+                 (not (eq? default-server (xorg-configuration-server config))))
+               (list b a))
+              b)))
+    (xorg-configuration
+      (modules
+       (delete-duplicates (append (xorg-configuration-modules a)
+                                  (xorg-configuration-modules b))))
+      (fonts
+       (delete-duplicates (append (xorg-configuration-fonts a)
+                                  (xorg-configuration-fonts b))))
+      (drivers
+       (delete-duplicates (append (xorg-configuration-drivers a)
+                                  (xorg-configuration-drivers b))))
+      (resolutions
+       (delete-duplicates (append (xorg-configuration-resolutions a)
+                                  (xorg-configuration-resolutions b))))
+      (extra-config
+       (append (xorg-configuration-extra-config a)
+               (xorg-configuration-extra-config b)))
+      (keyboard-layout
+       (or (xorg-configuration-keyboard-layout b)
+           (xorg-configuration-keyboard-layout a)))
+      ;; Use the later config with non-default server for both these fields.
+      (server
+       (xorg-configuration-server config-with-server))
+      (server-arguments
+       (xorg-configuration-server-arguments config-with-server)))))
+
 (define (xorg-configuration->file config)
   "Compute an Xorg configuration file corresponding to CONFIG, an
 <xorg-configuration> record."
@@ -335,7 +373,7 @@ EndSection\n" port)
                   (newline port)))
 
               (for-each (lambda (config)
-                          (display config port))
+                          (display (string-append config "\n\n") port))
                         '#$(xorg-configuration-extra-config config))))))
 
     (computed-file "xserver.conf" build)))
@@ -632,10 +670,7 @@ a `service-extension', as used by `set-xorg-configuration'."
     ((_ configuration-record service-type-definition)
      (service-type
        (inherit service-type-definition)
-       (compose (lambda (extensions)
-                  (match extensions
-                    (() #f)
-                    ((config . _) config))))
+       (compose (cut reduce merge-xorg-configurations (xorg-configuration) <>))
        (extend (lambda (config xorg-configuration)
                  (if xorg-configuration
                      (configuration-record
