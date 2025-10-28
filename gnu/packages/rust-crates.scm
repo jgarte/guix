@@ -15900,6 +15900,10 @@
   (crate-source "rpds" "1.1.0"
                 "194hjbsicmgqi3dyllqrz09mmhh597m2j9l49lr16cyfscambqd0"))
 
+(define rust-rpds-1.1.2
+  (crate-source "rpds" "1.1.2"
+                "1xmzby8bxsmfnlsm4acq9rcxlf0fivh8d1plg2l8jm2xpz6yzd5c"))
+
 (define rust-rpm-pkg-count-0.2.1
   (crate-source "rpm-pkg-count" "0.2.1"
                 "1jzh63l7k30l37s5gd2m2hvh8slzjaxw54s4xpcjnaqb8xfsq0sa"))
