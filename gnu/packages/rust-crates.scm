@@ -9106,6 +9106,10 @@
   (crate-source "if_chain" "1.0.2"
                 "1vdrylnqw8vd99j20jgalh1vp1vh7dwnkdzsmlx4yjsvfsmf2mnb"))
 
+(define rust-if-chain-1.0.3
+  (crate-source "if_chain" "1.0.3"
+                "1jzm319jbb3lbm5vdsxjjyih3g3a1a405pmiipmyxa3fx2sycqnd"))
+
 (define rust-igd-next-0.16.2
   (crate-source "igd-next" "0.16.2"
                 "15vzz45qq1pf1hnxqsyjrbasmiy19z4mm0nmh8903xlpkhrr6s2i"))
