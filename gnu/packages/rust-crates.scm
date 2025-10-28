@@ -19265,6 +19265,10 @@
   (crate-source "tinyfiledialogs" "3.9.1"
                 "0s55kkzai2rn3fnvwia4lgmpp9d57zgrdb6pqqn6wmm68fya0pz2"))
 
+(define rust-tinymist-assets-0.13.30
+  (crate-source "tinymist-assets" "0.13.30"
+                 "1kkzarjvgvl7isws44rzvx2acqdhsr1l8a0yvbc1v8r4ggr0vgsi"))
+
 (define rust-tinystr-0.7.6
   (crate-source "tinystr" "0.7.6"
                 "0bxqaw7z8r2kzngxlzlgvld1r6jbnwyylyvyjbv1q71rvgaga5wi"))
