@@ -20201,6 +20201,10 @@
   (crate-source "typstyle-core" "0.13.10"
                 "1vfhvf1wpyjx925dwd3n70kbw6k7mm84b6qqp2vj96xi2a8s1ysh"))
 
+(define rust-typstyle-core-0.13.17
+  (crate-source "typstyle-core" "0.13.17"
+                "0mkbzc8m30ixfin0q03y65j39014rd5xpj4bvynp24ni4qcmmxqi"))
+
 (define rust-tz-rs-0.7.0
   (crate-source "tz-rs" "0.7.0"
                 "18bi7k9zgwbm0ch049c1mj901a6aza4mr4z7f0hfg5wkp7r0nig1"))
