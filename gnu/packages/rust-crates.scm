@@ -4546,6 +4546,10 @@
   (crate-source "devise_core" "0.4.2"
                 "1xwa9dp1i66zwfywgvz4189gxzpbpanagmf4wgr03gvsrx1aaddh"))
 
+(define rust-dhat-0.3.3
+  (crate-source "dhat" "0.3.3"
+                "09xq763lpf0kdv4fzbdgxkd4sgv3p08dwrz41kg37qi88vc13kcq"))
+
 (define rust-dhcp4r-0.2.3
   (crate-source "dhcp4r" "0.2.3"
                 "0f5v6a9bqx5z3gnrvh5066p4fzksg4k3gldx9d8rm2q76msckaxg"))
