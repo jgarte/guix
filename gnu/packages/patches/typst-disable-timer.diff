@@ -1,0 +1,21 @@
+# https://github.com/Myriad-Dreamin/typst/commit/946ea31fb554bcf62e3215f64ddda87d70b026af
+diff --git a/crates/typst-timing/src/lib.rs b/crates/typst-timing/src/lib.rs
+index 6da2cdf02306..8329f7e2ab2d 100644
+--- a/guix-vendor/rust-typst-timing-0.13.1.tar.gz/src/lib.rs
++++ b/crates/typst-timing/src/lib.rs
+@@ -71,6 +71,14 @@ pub fn enable() {
+     ENABLED.store(true, Ordering::Relaxed);
+ }
+ 
++/// Disable the timer.
++#[inline]
++pub fn disable() {
++    // We only need atomicity and no synchronization of other
++    // operations, so `Relaxed` is fine.
++    ENABLED.store(false, Ordering::Relaxed);
++}
++
+ /// Whether the timer is enabled.
+ #[inline]
+ pub fn is_enabled() -> bool {
+

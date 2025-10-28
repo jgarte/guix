@@ -1,0 +1,35 @@
+# https://github.com/Myriad-Dreamin/typst/commit/67f6f5898bf96af845ef8055ca44ae5264838740
+--- a/guix-vendor/rust-typst-library-0.13.1.tar.gz/src/foundations/func.rs
++++ b/crates/typst-library/src/foundations/func.rs
+@@ -144,7 +144,7 @@ pub struct Func {
+
+ /// The different kinds of function representations.
+ #[derive(Clone, PartialEq, Hash)]
+-enum Repr {
++pub enum Repr {
+     /// A native Rust function.
+     Native(Static<NativeFuncData>),
+     /// A function for an element.
+@@ -353,6 +353,11 @@ impl Func {
+         }
+         self
+     }
++
++    /// The function's repr
++    pub fn inner(&self) -> &Repr {
++        &self.repr
++    }
+ }
+
+ #[scope]
+--- a/guix-vendor/rust-typst-library-0.13.1.tar.gz/src/foundations/mod.rs
++++ b/crates/typst-library/src/foundations/mod.rs
+@@ -20,7 +20,7 @@ mod duration;
+ mod element;
+ mod fields;
+ mod float;
+-mod func;
++pub mod func;
+ mod int;
+ mod label;
+ mod module;
