@@ -14589,6 +14589,10 @@
                 "07xfl8gpz8v9qz2zvnpcy9r3nppbhxlxkgqbxcdwsdl5xij4953f"
                 #:snippet '(delete-file "src/arch/wasm32.o")))
 
+(define rust-psm-0.1.27
+  (crate-source "psm" "0.1.27"
+                "075v7pcl538avywd81irir8v05isr368pccggm4lidskhhlcsvz6"))
+
 (define rust-psm-0.1.28
   (crate-source "psm" "0.1.28"
                 "00ad2j9vbsy79civwnc86wylgibpfckjzi8vhp1gvnmpqgnjy7yi"
