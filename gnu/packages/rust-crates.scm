@@ -14278,6 +14278,10 @@
                 "0m0j8pqmh6gq1mq7yzp12z0ix159fw0di5lhiwv2y1j0m3j3xj5v"
                 #:snippet '(delete-file-recursively "tests")))
 
+(define rust-prettyless-0.3.0
+  (crate-source "prettyless" "0.3.0"
+                "0664gn1cd5q6grbqzjgv8y0wm7cypy0qgr1k685xhqd4b84677bl"))
+
 (define rust-prettyplease-0.1.25
   (crate-source "prettyplease" "0.1.25"
                 "11lskniv8pf8y8bn4dc3nmjapfhnibxbm5gamp2ad9qna3lld1kc"))
