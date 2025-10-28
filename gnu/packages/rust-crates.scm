@@ -16146,6 +16146,14 @@
   (crate-source "rust-ini" "0.21.1"
                 "17s0fmfba05i9cnfwfy02wp7mf5wkapis5x1d68vgvmnw7q0wcaf"))
 
+(define rust-rust-iso3166-0.1.14
+  (crate-source "rust_iso3166" "0.1.14"
+                "1cbjmgd2rsq5na93yg658rv7zjb548zsiaxsl4g0f27fi403l3fz"))
+
+(define rust-rust-iso639-0.0.3
+  (crate-source "rust_iso639" "0.0.3"
+                "07fnd7x6np2fh6lphk80jg133sffpijn34r4id0q340q2aq6w046"))
+
 (define rust-rust-netrc-0.1.2
   (crate-source "rust-netrc" "0.1.2"
                 "1sb3bl0aqisg7q6hxrz29s5c33m6q1qizdazz7dr57vnc9zhk63y"))
