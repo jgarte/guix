@@ -4161,6 +4161,10 @@
   (crate-source "daemonize" "0.5.0"
                 "0vhikx85f85r46xghsb4avsv6ww8mz9lipqvsia7m21wrfmgv2xb"))
 
+(define rust-dapts-0.0.6
+  (crate-source "dapts" "0.0.6"
+                "14yzvc2x9ar6rh10jxh8071fjvkbn6k79ra5khp2d2hyqplsqdb3"))
+
 (define rust-darling-0.10.2
   (crate-source "darling" "0.10.2"
                 "0n7qsp6854wm3y1q1lvylhv15zvc87ibbac1nyfmcdbyv1snww0d"))
