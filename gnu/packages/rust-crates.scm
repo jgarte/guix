@@ -8794,6 +8794,10 @@
 
 (define rust-hypher-0.1.6 rust-hypher-0.1)
 
+(define rust-hypher-0.1.6
+  (crate-source "hypher" "0.1.6"
+                "0q2g0hbj9gdfxnw9xw3rw2mv1nnp4g2xygcdkz2p1cbrqlk51qkl"))
+
 (define rust-hyprland-0.3.13
   (crate-source "hyprland" "0.3.13"
                 "1s6xi0k93nxi4xgw09k14xxvdygwqc5nr4fk9n4m3m35q0f8yypq"))
