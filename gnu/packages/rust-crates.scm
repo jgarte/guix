@@ -8760,6 +8760,10 @@
   (crate-source "hyper-tls" "0.6.0"
                 "1q36x2yps6hhvxq5r7mc8ph9zz6xlb573gx0x3yskb0fi736y83h"))
 
+(define rust-hyper-tungstenite-0.15.0
+  (crate-source "hyper-tungstenite" "0.15.0"
+                "0725rcs1j18hh17hf5ipfbj9hbrn0dn244kcba6a3iajikf5cqs2"))
+
 (define rust-hyper-util-0.1.11
   (crate-source "hyper-util" "0.1.11"
                 "1wj3svb1r6yv6kgk5fsz6wwajmngc4zxcw4wxpwlmpbgl8rvqys9"))
