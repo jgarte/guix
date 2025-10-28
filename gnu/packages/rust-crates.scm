@@ -3111,6 +3111,14 @@
   (crate-source "cmake" "0.1.54"
                 "1w41ma28yzad9x757s9sfq1wigjs9j902hbzc0nbxpc9vvws7jp7"))
 
+(define rust-cmark-writer-0.7.7
+  (crate-source "cmark-writer" "0.7.7"
+                "1wrpqcfr7smv46x57a8ndrmgrncf91jpfgw53df5f7c93vz18ls5"))
+
+(define rust-cmark-writer-macros-0.7.9
+  (crate-source "cmark-writer-macros" "0.7.9"
+                "0lycxbi2n6xqm3b00s1n2384ial8rpg23fjh0v89rjwi223cdf38"))
+
 (define rust-coarsetime-0.1.36
   (crate-source "coarsetime" "0.1.36"
                 "1x5wl76fhg7j2i0jqvwvbaz0mjzv7b4fv40lv0fb9q9d0j39d14i"))
