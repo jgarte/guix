@@ -2967,6 +2967,10 @@
   (crate-source "clap_complete_nushell" "4.5.8"
                 "1kixnzc8rjqjhk189s1jjvg24v21d1ymj7a2knzna7k9jhb9a30a"))
 
+(define rust-clap-complete-nushell-4.5.9
+  (crate-source "clap_complete_nushell" "4.5.9"
+                "0w0yaacpv20xscirw2c1800iglmr8qlxyd6myz6sl6v977rmj4c1"))
+
 (define rust-clap-derive-3.2.25
   (crate-source "clap_derive" "3.2.25"
                 "025hh66cyjk5xhhq8s1qw5wkxvrm8hnv5xwwksax7dy8pnw72qxf"))
