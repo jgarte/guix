@@ -15529,6 +15529,22 @@
   (crate-source "referencing" "0.30.0"
                 "03j27y4zbghw2pi4ccfjc072zi89lzijypswx1bjlp4bfzxg9vy8"))
 
+(define rust-reflexo-0.6.1-rc4
+  (crate-source "reflexo" "0.6.1-rc4"
+                "020c80c5qhfc50wcwgq68ry41zxq04x4jzwck0b8vhmgjab0vmnq"))
+
+(define rust-reflexo-typst-0.6.1-rc4
+  (crate-source "reflexo-typst" "0.6.1-rc4"
+                "0h5zdw739v71dqckzwd51cmqn2zsdwpcwlz657a9ps2qhd0j4hn6"))
+
+(define rust-reflexo-typst2vec-0.6.1-rc4
+  (crate-source "reflexo-typst2vec" "0.6.1-rc4"
+                "124askiqff8qqh6mz0ad6rvr0kmbzh22pm5qvx1v7p55visbp0kw"))
+
+(define rust-reflexo-vec2svg-0.6.1-rc4
+  (crate-source "reflexo-vec2svg" "0.6.1-rc4"
+                "1k1fjvmlxllbvpl7shrdl6pfbq8ahskq2jiz54zs8nbnj9dwc8sw"))
+
 (define rust-reflink-0.1.3
   (crate-source "reflink" "0.1.3"
                 "1glcyqvryv2zj6kjbfji0cldrkincqx3ds3wjwl4qnsnig15wn5w"))
