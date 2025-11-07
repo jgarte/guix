@@ -625,6 +625,137 @@ used in the declarative section of design units.")
       (native-inputs
        '()))))
 
+(define-public klayout
+  (package
+    (name "klayout")
+    (version "0.30.5")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                     (url "https://github.com/KLayout/klayout")
+                     (commit (string-append "v" version))))
+              (file-name (git-file-name name version))
+              (sha256
+               (base32
+                "1ixl8wzpiaw6frb28x9y9jy3fvhjclmn4xl77i72rs37rf4i2a2s"))))
+    (native-inputs (list perl python qtsvg ruby tcl))
+    (inputs
+     (list git
+           libgit2
+           patchelf
+           qtbase-5
+           qtmultimedia-5
+           qtsvg-5
+           qttools-5
+           qtxmlpatterns-5))
+    (build-system gnu-build-system)
+    (arguments
+     (list
+      #:make-flags #~(list "-C" "build-release")
+      #:phases
+      #~(modify-phases %standard-phases
+          (delete 'check)
+          (replace 'configure
+            (lambda* (#:key inputs native-inputs #:allow-other-keys)
+              (let* ((build-dir "build-release")
+                     (ruby (search-input-file
+                             (or native-inputs inputs) "/lib/libruby.so.3.3.9"))
+                     (rubyinclude (search-input-directory
+                                   (or native-inputs inputs)
+                                   "/include/ruby-3.3.0"))
+                     (rubyinclude2 (search-input-directory
+                                    (or native-inputs inputs)
+                                    "/include/ruby-3.3.0/x86_64-linux"))
+                     (pylibfile (search-input-file
+                                 (or native-inputs inputs)
+                                 "/lib/libpython3.11.so"))
+                     (pyinclude (search-input-directory
+                                 (or native-inputs inputs)
+                                 "/include/python3.11")))
+                (mkdir-p build-dir)
+                (with-directory-excursion build-dir
+                  (invoke "qmake"
+                          "../src/klayout.pro"
+                          "-recursive"
+                          "CONFIG+=release"
+                          (string-append "RUBYLIBFILE=" ruby)
+                          "RUBYVERSIONCODE=30309"
+                          "HAVE_RUBY=1"
+                          "PYTHON=python3"
+                          (string-append "PYTHONLIBFILE=" pylibfile)
+                          (string-append "PYTHONINCLUDE=" pyinclude)
+                          "PYTHONEXTSUFFIX=.cpython-311-x86_64-linux-gnu.so"
+                          "HAVE_PYTHON=1"
+                          "HAVE_QTBINDINGS=1"
+                          "HAVE_QT_UITOOLS=1"
+                          "HAVE_QT_NETWORK=1"
+                          "HAVE_QT_SQL=1"
+                          "HAVE_QT_SVG=1"
+                          "HAVE_QT_PRINTSUPPORT=1"
+                          "HAVE_QT_MULTIMEDIA=1"
+                          "HAVE_QT_DESIGNER=1"
+                          "HAVE_QT_XML=1"
+                          "HAVE_64BIT_COORD=0"
+                          "HAVE_QT=1"
+                          "HAVE_CURL=0"
+                          "HAVE_EXPAT=0"
+                          "HAVE_PNG=0"
+                          "HAVE_GIT2=1"
+                          (string-append "PREFIX=" #$output "/lib")
+                          (string-append "RPATH=" #$output "/lib")
+                          (string-append "KLAYOUT_VERSION=" #$version)
+                          "KLAYOUT_VERSION_DATE=1970-01-01"
+                          "KLAYOUT_VERSION_REV=b51b15ac6-guix"
+                          (string-append "RUBYINCLUDE=" rubyinclude)
+                          (string-append "RUBYINCLUDE2=" rubyinclude2))))))
+          (replace 'install
+            (lambda _
+              (let* ((source-dir "build-release")
+                     (out-lib (string-append #$output "/lib/"))
+                     (out-bin (string-append #$output "/bin/"))
+                     (starts-with
+                      (lambda (orig cmp)
+                        "Return true when string ORIG starts with string CMP"
+                        (and (>= (string-length orig) (string-length cmp))
+                             (string=? cmp (substring orig 0 (string-length cmp)))))))
+                (map mkdir-p (list out-lib out-bin))
+                (copy-recursively
+                 source-dir out-lib
+                 #:select? (lambda (f _)
+                             (or
+                              (string=? source-dir f)
+                              (and
+                               (not (string=? f (string-append source-dir "/lib")))
+                               (not (string=? (basename f) "lib_tests.ut"))
+                               (starts-with (basename f) "lib")))))
+                (copy-recursively
+                 ;; this is not optimal yet, for it installs too many unnecessaries
+                 (string-append source-dir "/pymod")
+                 (string-append out-lib "/pymod"))
+                (copy-recursively
+                 source-dir out-bin
+                 #:select? (lambda (f _)
+                             (or
+                              (string=? source-dir f)
+                              (string=? "klayout" (basename f))
+                              (starts-with (basename f) "strm")))))))
+          (add-after 'install 'patch-elf
+            (lambda _
+              (map (lambda (elf)
+                     (invoke "patchelf" "--add-rpath"
+                             (string-append #$output "/lib")
+                             elf))
+                   (find-files (string-append #$output "/bin"))))))))
+    (home-page "https://www.klayout.de")
+    (synopsis "Mask layout editor")
+    (description "KLayout is @acronym{EDA, Electronic Design Automation}
+software.  It is a scriptable @acronym{VLSI, Very Large Scale Integration}
+layout editor used for visualizing and editing mask data, transcoding between
+different file formats (GDSII and OASIS), executing @acronym{DRC, Design rule
+checking}, @acronym{LVS, Layout Versus Schematic} verification, and drawing of
+chip cross-sections basked on mask data.")
+    (license license:gpl3)))
+
 (define-public libngspice
   ;; Note: The ngspice's build system does not allow us to build both the
   ;; library and the executables in one go.  Thus, we have two packages.
