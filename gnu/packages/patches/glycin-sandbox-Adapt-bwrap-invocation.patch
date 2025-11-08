@@ -41,11 +41,12 @@ index 916a8f0..350ece3 100644
              "/usr",
              "/usr",
              // Make tmpfs dev available
-@@ -294,6 +294,9 @@ impl Sandbox {
+@@ -294,6 +294,10 @@ impl Sandbox {
              "--ro-bind-try",
              "/nix/store",
              "/nix/store",
 +            // Add /gnu/store on systems with Guix
++            "--ro-bind-try",
 +            "/gnu/store",
 +            "/gnu/store",
              // Create a fake HOME for glib to not throw warnings
