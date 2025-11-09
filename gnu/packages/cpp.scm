@@ -1012,7 +1012,7 @@ language used in Hyprland.")
 (define-public hyprutils
   (package
     (name "hyprutils")
-    (version "0.10.0")
+    (version "0.10.2")
     (source (origin
               (method git-fetch)
               (uri (git-reference
@@ -1021,7 +1021,7 @@ language used in Hyprland.")
               (file-name (git-file-name name version))
               (sha256
                (base32
-                "0l4gdingspjv3fh7zkmdin37bjjxgxnxycn8agv4cr3n0kn9smxg"))))
+                "1zwgi8fy83h8q79yrnj98wrp683wd8jbajrzlbdfa3dmn4hniqly"))))
     (build-system cmake-build-system)
     (arguments
      (list
@@ -1034,7 +1034,7 @@ language used in Hyprland.")
                  (string-append
                   "set(PKG_CONFIG_EXECUTABLE " #$(pkg-config-for-target) ")\n"
                   all))))))))
-    (native-inputs (list gcc-15 pkg-config))
+    (native-inputs (list gcc-15 pkg-config googletest))
     (inputs (list pixman))
     (home-page "https://github.com/hyprwm/hyprutils")
     (synopsis "C++ library for utilities used across Hyprland ecosystem")
