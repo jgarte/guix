@@ -15841,6 +15841,43 @@ be relatively fast, and can use multiple cores to sort the columns and
 tie-resolvement is accelerated by numba.")
     (license license:expat)))
 
+(define-public python-quantlaw
+  (package
+    (name "python-quantlaw")
+    (version "0.0.7")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/Quantlaw/quantlaw")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1ps0hcw2x2w9g0gipflka98zf1zsadgs161r6pgp7nh0sq8kpkrh"))))
+    (build-system pyproject-build-system)
+    (arguments
+     (list
+      #:test-flags
+      #~(list "-k"
+              ;; test expects network access
+              "not test_load_statue_names")
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'relax-requirements
+            (lambda _args
+              (substitute* "setup.cfg"
+                (("pyscaffold>=3.2a0,<3.3a0")
+                 "pyscaffold")))))))
+    (native-inputs (list python-setuptools python-wheel python-pyscaffold
+                         python-pytest python-pytest-cov))
+    (propagated-inputs (list python-beautifulsoup4 python-networkx
+                             python-requests python-regex python-pandas))
+    (home-page "https://quantlaw.readthedocs.io/")
+    (synopsis "Coding utilities for quantitative legal studies")
+    (description
+     "This package provides coding utilities for quantitative legal studies.")
+    (license license:bsd-3)))
+
 (define-public python-singledispatch
   (package
     (name "python-singledispatch")
