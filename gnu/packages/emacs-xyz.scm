@@ -2473,6 +2473,30 @@ third-party predecessor @code{git-tbdiff}), a Git subcommand for comparing two
 versions of a topic branch.")
     (license license:gpl3+)))
 
+(define-public emacs-magit-delta
+  (let ((commit "5fc7dbddcfacfe46d3fd876172ad02a9ab6ac616")
+        (revision "0"))
+    (package
+      (name "emacs-magit-delta")
+      (version (git-version "0.1.0" revision commit))
+      (home-page "https://github.com/dandavison/magit-delta")
+      (source
+       (origin
+         (method git-fetch)
+         (uri (git-reference
+                (url home-page)
+                (commit commit)))
+         (file-name (git-file-name name version))
+         (sha256
+          (base32 "11x3jscm4iggyy926aidiv95lrbcncngbvivsybvzjvbhdxhb65h"))))
+      (build-system emacs-build-system)
+      (arguments (list #:tests? #f)) ; no tests
+      (propagated-inputs (list emacs-dash emacs-magit git-delta))
+      (synopsis "Magit delta integration")
+      (description
+       "Magit-delta provides a minor mode which configures Magit to use delta when displaying diffs.")
+      (license license:expat))))
+
 (define-public emacs-malyon
   (package
     (name "emacs-malyon")
