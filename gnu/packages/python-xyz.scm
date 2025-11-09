@@ -175,6 +175,7 @@
 ;;; Copyright © 2025 Ghislain Vaillant <ghislain.vaillant@inria.fr>
 ;;; Copyright © 2025 Allan Adair <allan@adair.no>
 ;;; Copyright © 2025 Hennadii Stepanov <hebasto@gmail.com>
+;;; Copyright © 2025 Isidor Zeuner <guix@quidecco.pl>
 ;;;
 ;;; This file is part of GNU Guix.
 ;;;
@@ -2333,6 +2334,37 @@ processes can safely write to the same log file concurrently and rotated logs
 can be gzipped if desired.  An optional threaded queue logging handler is
 provided to perform logging in the background.")
     (license license:asl2.0)))
+
+(define-public python-configupdater
+  (package
+    (name "python-configupdater")
+    (version "3.2b1")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/pyscaffold/configupdater")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0nn1zhs820mm414ycqhjf7y6kl9jaxv03xqh9f9w3plhlhcjf6hp"))))
+    (build-system pyproject-build-system)
+    (arguments
+     (list
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'set-version
+            (lambda _args
+              (setenv "SETUPTOOLS_SCM_PRETEND_VERSION"
+                      #$version))))))
+    (native-inputs (list python-setuptools python-wheel python-setuptools-scm
+                         python-pytest python-pytest-cov))
+    (home-page "https://pypi.org/project/ConfigUpdater/")
+    (synopsis "Parser like ConfigParser but for updating configuration files")
+    (description
+     "This package provides a parser like ConfigParser but for updating
+configuration files.")
+    (license license:expat)))
 
 (define-public python-lazy
   (package
