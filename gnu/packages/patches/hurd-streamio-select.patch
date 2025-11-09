@@ -1,0 +1,38 @@
+As discussed in https://lists.gnu.org/archive/html/bug-hurd/2025-09/msg00001.html.
+Temporary fix until select works properly in streamio.
+
+There are still 2 problems:
+* select does not request new data in the input/output_buffer. If the buffer is currently empty it will stay empty.
+* If the kernel log buffer overflows it just discards any additional characters. This causes messages to not be '\n' terminated which is problematic for the shepherd system-log.
+
+
+From fb5135ff02982b77fc95755c124c29e2dbedb845 Mon Sep 17 00:00:00 2001
+From: Yelninei <yelninei@tutamail.com>
+Date: Sun, 9 Nov 2025 13:45:10 +0000
+Subject: [PATCH] streamio (io_select_common): Don't return when opened with
+ O_NONBLOCK.
+
+---
+ trans/streamio.c | 6 ------
+ 1 file changed, 6 deletions(-)
+
+diff --git a/trans/streamio.c b/trans/streamio.c
+index d21dc937..2a48d793 100644
+--- a/trans/streamio.c
++++ b/trans/streamio.c
+@@ -589,12 +589,6 @@ io_select_common (struct trivfs_protid *cred,
+ 	  return 0;
+ 	}
+ 
+-      if (cred->po->openmodes & O_NONBLOCK)
+-	{
+-	  pthread_mutex_unlock (&global_lock);
+-	  return EWOULDBLOCK;
+-	}
+-
+       ports_interrupt_self_on_port_death (cred, reply);
+       err = pthread_hurd_cond_timedwait_np (&select_alert, &global_lock, tsp);
+       if (err)
+-- 
+2.51.2
+
