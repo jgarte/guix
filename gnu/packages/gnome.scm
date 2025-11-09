@@ -7013,13 +7013,14 @@ side panel;
     (build-system meson-build-system)
     (arguments
      (list
+      ;; Disable the svg loader (currently broken).
+      #:configure-flags #~(list "-Dloaders=glycin-heif,glycin-image-rs,glycin-jxl")
       #:imported-modules `(,@%meson-build-system-modules
                            ,@%cargo-build-system-modules)
       #:modules `(((guix build cargo-build-system) #:prefix cargo:)
                   (guix build meson-build-system)
                   (guix build utils))
-      ;; Tests fail at creating the bwrap sandbox.
-      #:tests? #f
+      #:tests? #t
       #:phases
       #~(modify-phases %standard-phases
           (add-after 'unpack 'unpack-test-images
@@ -7031,7 +7032,6 @@ side panel;
             (lambda _
               ;; Avoid checking the lock checksums.
               (delete-file "Cargo.lock")
-              (setenv "RUST_LOG" "debug")
               ;; libglycin-gtk4-2.so does not have libglycin-2.so.0 in its
               ;; runpath.
               (setenv
@@ -7079,7 +7079,11 @@ side panel;
                '(unpack-rust-crates
                  configure
                  check-for-pregenerated-files
-                 patch-cargo-checksums)))))))
+                 patch-cargo-checksums))))
+          (add-before 'check 'prepare-for-tests
+            (lambda _
+              ;; Fontconfig needs a writable cache
+              (setenv "HOME" "/tmp"))))))
     (native-inputs (list gettext-minimal
                          gobject-introspection
                          pkg-config
@@ -7106,7 +7110,6 @@ side panel;
                    libseccomp
                    libheif
                    libjxl
-                   librsvg
                    (cargo-inputs 'glycin)))
     (home-page "https://gitlab.gnome.org/GNOME/glycin")
     (synopsis "Sandboxed image decoding")
