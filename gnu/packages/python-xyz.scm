@@ -300,6 +300,7 @@
   #:use-module (gnu packages tree-sitter)
   #:use-module (gnu packages version-control)
   #:use-module (gnu packages video)
+  #:use-module (gnu packages vim)
   #:use-module (gnu packages web)
   #:use-module (gnu packages wxwidgets)
   #:use-module (gnu packages xml)
@@ -1914,6 +1915,101 @@ activated using a set of environment variables.")
 signal dispatching mechanism.  It's a fork of
 http://pydispatcher.sourceforge.net/ with PyPy support.")
     (license license:bsd-3)))
+
+(define-public python-pyscaffold
+  (package
+    (name "python-pyscaffold")
+    (version "4.6")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/pyscaffold/pyscaffold")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "17amvam01wz6a4kiix65j0pwaa2m7hk0rysd5bjzi3j0mwdzdalq"))))
+    (build-system pyproject-build-system)
+    (arguments
+     (list
+      #:test-flags
+      #~(list "-k"
+              (string-join (list
+                            ;; tests expect network access
+                            "not test_edit_install_with_data"
+                            "test_api_with_venv"
+                            "test_cli_with_venv"
+                            "test_cli_with_venv_config"
+                            "test_install_packages"
+                            "test_sdist_install"
+                            "test_sdist_install_dirty"
+                            "test_sdist_install_with_1_0_tag"
+                            "test_sdist_install_with_1_0_tag_dirty"
+                            "test_sdist_install_with_data"
+                            "test_wheel_install"
+                            "test_wheel_install_with_data"
+                            "test_piptools_works_with_pyscaffold"
+                            "test_update_version_3_0_to_3_1"
+                            "test_update_version_3_0_to_3_1_pretend"
+                            "test_pipenv_works_with_pyscaffold"
+                            "test_differing_package_name"
+                            "test_extensions"
+                            "test_putup"
+                            "test_no_skeleton"
+                            "test_namespace"
+                            "test_tox_docs"
+                            "test_tox_tests"
+                            "test_tox_build"
+                            "test_tox_doctests"
+                            ;; tests specific to upstream deployment workflow
+                            "test_inplace_update"
+                            "test_ensure_inside_test_venv") " and not "))
+      #:phases (let ((python-version (version-major+minor (package-version
+                                                           python))))
+                 #~(modify-phases %standard-phases
+                     (add-after 'unpack 'set-version
+                       (lambda _args
+                         (setenv "SETUPTOOLS_SCM_PRETEND_VERSION"
+                                 #$version)))
+                     (add-after 'set-version 'patch-files
+                       (lambda _args
+                         (substitute* '("tests/test_shell.py")
+                           (("\"python\"")
+                            "\"python3\"")
+                           (("#!/bin/sh")
+                            (string-append "#!"
+                                           (which "bash"))))))
+                     (add-after 'install 'copy-templates
+                       (lambda* (#:key outputs #:allow-other-keys)
+                         (let ((pylib (string-append (assoc-ref outputs "out")
+                                                     "/lib/python"
+                                                     #$python-version
+                                                     "/site-packages")))
+                           (invoke "sh" "-c"
+                                   (string-append
+                                    "cp src/pyscaffold/templates/*.template "
+                                    pylib "/pyscaffold/templates")))))))))
+    (native-inputs (list python-setuptools
+                         python-wheel
+                         python-setuptools-scm
+                         python-pytest
+                         python-pytest-cov
+                         python-virtualenv
+                         python-configupdater
+                         python-tomlkit
+                         python-sphinx
+                         python-coverage
+                         python-pypa-build
+                         python-tox
+                         git
+                         vim))
+    (home-page "https://pyscaffold.org/")
+    (synopsis "Python project template generator")
+    (description
+     "This package provides PyScaffold, a project generator for bootstrapping
+high quality Python packages, ready to be shared on PyPI and installable via
+pip.")
+    (license (list license:expat license:bsd-0))))
 
 (define-public python-pyte
   (package
