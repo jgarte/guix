@@ -6998,7 +6998,7 @@ side panel;
 (define-public glycin-loaders
   (package
     (name "glycin-loaders")
-    (version "2.0.3")
+    (version "2.0.7")
     (source
      (origin
        (method git-fetch)
@@ -7008,7 +7008,7 @@ side panel;
        (file-name (git-file-name name version))
        (sha256
         (base32
-         "022j3y1sgyl9j0wp85kvfpzn1013svv7n21m8jcsp0029sdxbj27"))
+         "0v6szxk5h8a4b28xb0lrhqrq6b4vka2ha4qgpdp35f6c49v9pdyp"))
        (patches (search-patches "glycin-sandbox-Adapt-bwrap-invocation.patch"))))
     (build-system meson-build-system)
     (arguments
@@ -7037,7 +7037,7 @@ side panel;
               (setenv
                "RUSTFLAGS"
                (string-append "-C link-arg=-Wl,-rpath," #$output "/lib"))))
-          (add-after 'unpack 'set-bwrap-path
+          (add-after 'unpack 'set-bin-paths
             (lambda* (#:key inputs #:allow-other-keys)
               (substitute* "glycin/src/sandbox.rs"
                 (("@bwrap@")
@@ -7045,7 +7045,7 @@ side panel;
                 (("/usr/bin/true")
                  (search-input-file inputs "bin/true")))))
           ;; Ensure that bubblewrap is working in the build environment.
-          (add-after 'set-bwrap-path 'preliminary-bwrap-test
+          (add-after 'set-bin-paths 'preliminary-bwrap-test
             (lambda* (#:key inputs #:allow-other-keys)
               (invoke
                (search-input-file inputs "bin/bwrap")
@@ -7114,7 +7114,7 @@ side panel;
     (home-page "https://gitlab.gnome.org/GNOME/glycin")
     (synopsis "Sandboxed image decoding")
     (description "Glycin is a sandbox image decoder for image viewers and
-thumbnails to display untrusted content safely. This package provides the
+thumbnails to display untrusted content safely.  This package provides the
 runtime image loader executables that are used inside the sandbox.")
     (license (list license:mpl2.0 license:lgpl2.1+))))
 
