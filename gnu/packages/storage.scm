@@ -331,6 +331,12 @@ storage protocols (S3, NFS, and others) through the RADOS gateway.")
             (lambda _
               (rmdir "isa-l")
               (symlink #$(package-source (this-package-input "isa-l")) "isa-l")))
+          (add-after 'substitute-git-submodules 'patch-source
+            (lambda _ ;; Override pip install command to use hatchling directly without downloading dependencies
+              ;; copied from nixkpgs in order to solve [1]. won't help
+              (substitute* "python/Makefile"
+                (("setup_cmd = pip install --prefix=\\$(CONFIG_PREFIX)")
+                 "setup_cmd = python3 -m pip install --no-deps --no-build-isolation --prefix=\\$(CONFIG_PREFIX)"))))
           (replace 'configure
             (lambda* (#:key configure-flags #:allow-other-keys)
               (substitute* "configure"
@@ -439,3 +445,52 @@ storage protocols (S3, NFS, and others) through the RADOS gateway.")
 tools and libraries for writing high performance,scalable, user-mode storage
 applications.")
     (license license:bsd-3)))
+
+#| [1]
+INSTALL /gnu/store/3ihvlisymnwabf0lhnmg550v128jf5q3-spdk-25.09/bin/spdk_dd
+make[2]: Nothing to be done for 'install'.
+Traceback (most recent call last):
+  File "/gnu/store/7pyql5ncy77lc12879cwywga2wxlxwzb-python-wrapper-3.11.11/bin/pip", line 8, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/gnu/store/awlljm1jbp8231frkhyp16akb0v0jccp-python-pip-25.1.1/lib/python3.11/site-packages/pip/_internal/cli/main.py", line 77, in main
+    command = create_command(cmd_name, isolated=("--isolated" in cmd_args))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gnu/store/awlljm1jbp8231frkhyp16akb0v0jccp-python-pip-25.1.1/lib/python3.11/site-packages/pip/_internal/commands/__init__.py", line 119, in create_command
+    module = importlib.import_module(module_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gnu/store/q35bxk1i5blx0rcgxphhrq9xqmgha9bz-python-3.11.11/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/gnu/store/awlljm1jbp8231frkhyp16akb0v0jccp-python-pip-25.1.1/lib/python3.11/site-packages/pip/_internal/commands/install.py", line 11, in <module>
+    from pip._vendor.requests.exceptions import InvalidProxyURL
+  File "/gnu/store/awlljm1jbp8231frkhyp16akb0v0jccp-python-pip-25.1.1/lib/python3.11/site-packages/pip/_vendor/requests/__init__.py", line 159, in <module>
+    from .api import delete, get, head, options, patch, post, put, request
+  File "/gnu/store/awlljm1jbp8231frkhyp16akb0v0jccp-python-pip-25.1.1/lib/python3.11/site-packages/pip/_vendor/requests/api.py", line 11, in <module>
+    from . import sessions
+  File "/gnu/store/awlljm1jbp8231frkhyp16akb0v0jccp-python-pip-25.1.1/lib/python3.11/site-packages/pip/_vendor/requests/sessions.py", line 15, in <module>
+    from .adapters import HTTPAdapter
+  File "/gnu/store/awlljm1jbp8231frkhyp16akb0v0jccp-python-pip-25.1.1/lib/python3.11/site-packages/pip/_vendor/requests/adapters.py", line 81, in <module>
+    _preloaded_ssl_context.load_verify_locations(
+FileNotFoundError: [Errno 2] No such file or directory
+make[1]: *** [Makefile:55: install] Error 1
+make: *** [/tmp/guix-build-spdk-25.09.drv-0/source/mk/spdk.subdirs.mk:16: python] Error 2
+error: in phase 'install': uncaught exception:
+%exception #<&invoke-error program: "make" arguments: ("install") exit-status: 2 term-signal: #f stop-signal: #f>
+phase `install' failed after 51.3 seconds
+command "make" "install" failed with status 2
+build process 18 exited with status 256
+builder for `/gnu/store/gl6difrwfhr06brhg7cq33l3z8fpd356-spdk-25.09.drv' failed with exit code 1
+derivation '/gnu/store/gl6difrwfhr06brhg7cq33l3z8fpd356-spdk-25.09.drv' offloaded to '10.0.0.3' failed: build of `/gnu/store/gl6difrwfhr06brhg7cq33l3z8fpd356-spdk-25.09.drv' failed
+build of /gnu/store/gl6difrwfhr06brhg7cq33l3z8fpd356-spdk-25.09.drv failed
+View build log at '/var/log/guix/drvs/gl/6difrwfhr06brhg7cq33l3z8fpd356-spdk-25.09.drv.gz'.
+guix build: error: build of `/gnu/store/gl6difrwfhr06brhg7cq33l3z8fpd356-spdk-25.09.drv' failed
+|#
+
+spdk
