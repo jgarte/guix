@@ -454,14 +454,14 @@ used to apply commands with arbitrarily long arguments.")
 (define-public coreutils
   (package
    (name "coreutils")
-   (version "9.9")
+   (version "9.8")
    (source (origin
             (method url-fetch)
             (uri (string-append "mirror://gnu/coreutils/coreutils-"
                                 version ".tar.xz"))
             (sha256
              (base32
-              "0xfa5332czdda754afqlhf0xikjydjaawphmfxywb0vihv5bdg0r"))))
+              "05fark34w12c9qx2jwjz352pxkd08v8i72m1qahl349chlnzvm76"))))
    (build-system gnu-build-system)
    (inputs `(,acl                                 ;TODO: add SELinux
              ,attr                                ;for xattrs in ls, mv, etc
