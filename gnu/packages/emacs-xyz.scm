@@ -6154,16 +6154,20 @@ Its features are:
 (define-public emacs-citeproc
   (package
     (name "emacs-citeproc")
-    (version "0.9.4")
+    (properties '((commit . "a3d62ab8e40a75fcfc6e4c0c107e3137b4db6db8")
+                  (revision . "0")))
+    (version (git-version "0.9.4"
+                          (assoc-ref properties 'revision)
+                          (assoc-ref properties 'commit)))
     (source
      (origin
        (method git-fetch)
        (uri (git-reference
              (url "https://github.com/andras-simonyi/citeproc-el")
-             (commit version)))
+             (commit (assoc-ref properties 'commit))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "1l74c2f2xjzsp3i331sw3db4fhbvdbwyd856j1ygldwrh4rli9ml"))))
+        (base32 "1ffxh22xhzg582hbpsxr6cyjfyvvv5yqn3k39qxmkxbxk0g6hair"))))
     (build-system emacs-build-system)
     (arguments
      (list
