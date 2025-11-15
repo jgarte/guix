@@ -978,7 +978,7 @@ utilities used across the hypr* ecosystem.")
 (define-public hyprlang
   (package
     (name "hyprlang")
-    (version "0.6.4")
+    (version "0.6.5")
     (source (origin
               (method git-fetch)
               (uri (git-reference
@@ -987,7 +987,7 @@ utilities used across the hypr* ecosystem.")
               (file-name (git-file-name name version))
               (sha256
                (base32
-                "080kibsllxfrlck4gix0ygr12gnvf9p9ybi589fsvpab9p9xw857"))))
+                "1v61d5rsx8hb073hv8bm5w6fhqb0frg3lw7inyd0rm0ydchxj4q5"))))
     (build-system cmake-build-system)
     (arguments
      (list
