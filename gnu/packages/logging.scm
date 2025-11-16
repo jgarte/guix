@@ -206,24 +206,24 @@ provides some unique features such as CSV log format and wide string support.")
     (version "7.1.5")
     (source
      (origin
-      (method git-fetch)
-      (uri (git-reference
-            (url "https://github.com/folkertvanheusden/multitail")
-            (commit version)))
-      (file-name (git-file-name name version))
-      (sha256
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/folkertvanheusden/multitail")
+             (commit version)))
+       (file-name (git-file-name name version))
+       (sha256
         (base32 "11kkd2rg3qc7ck5iyha0f8l5lqc1bvwypn80di0h77h7p106blvk"))))
     (build-system cmake-build-system)
     (arguments
      (list
-       #:tests? #f ;no test suite
-       #:phases
-       #~(modify-phases %standard-phases
-         (add-after 'unpack 'patch-curses-headers
-           (lambda _
-             (substitute* "mt.h"
-               (("ncursesw/")
-                "")))))))
+      #:tests? #f ;no test suite
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'patch-curses-headers
+            (lambda _
+              (substitute* "mt.h"
+                (("ncursesw/")
+                 "")))))))
     (native-inputs (list cmake-minimal))
     (inputs (list ncurses))
     (home-page "https://vanheusden.com/multitail/")
