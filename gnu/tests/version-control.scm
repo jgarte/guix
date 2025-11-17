@@ -39,7 +39,8 @@
   #:export (%test-cgit
             %test-git-http
             %test-gitolite
-            %test-gitile))
+            %test-gitile
+            %test-fossil))
 
 (define README-contents
   "Hello!  This is what goes inside the 'README' file.")
@@ -519,3 +520,49 @@ HTTP-PORT."
    (name "gitile")
    (description "Connect to a running Gitile server.")
    (value (run-gitile-test))))
+
+
+;;;
+;;; Fossil server.
+;;;
+
+(define %test-fossil
+  (system-test
+   (name "fossil")
+   (description "Connect to a running Fossil server.")
+   (value
+    (gexp->derivation (string-append name "-test")
+      (let* ((port 8080)
+             (base-url (simple-format #f "http://localhost:~a" port))
+             (os (marionette-operating-system
+                  (simple-operating-system
+                   (service dhcpcd-service-type)
+                   (service fossil-service-type
+                            (fossil-configuration
+                             (repository "/tmp/test.fossil")
+                             (base-url base-url)
+                             (create? #t)
+                             (port port))))))
+             (vm (virtual-machine (operating-system os)
+                                  (port-forwardings (list (cons port port))))))
+        (with-imported-modules '((gnu build marionette)
+                                 (guix build utils))
+          #~(begin
+              (use-modules (gnu build marionette)
+                           (guix build utils)
+                           (srfi srfi-64)
+                           (web client))
+              (define marionette (make-marionette (list #$vm)))
+              (test-runner-current (system-test-runner #$output))
+              (test-begin #$name)
+              (test-assert "server running"
+                (wait-for-tcp-port #$port marionette))
+              (test-assert "server cache"
+                (wait-for-file "/tmp/test.cache" marionette))
+              (test-assert "clone"
+                (begin
+                  (setenv "HOME" "/tmp") ; fossil writes to $HOME
+                  (invoke/quiet #$(file-append fossil "/bin/fossil") "clone"
+                                "--user" "alice"
+                                "--verbose" #$base-url "/tmp/test.fossil")))
+              (test-end))))))))
