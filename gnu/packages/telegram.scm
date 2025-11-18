@@ -92,7 +92,7 @@
   #:use-module (guix build-system qt)
   #:use-module (guix utils))
 
-(define %telegram-version "6.2.3")
+(define %telegram-version "6.3.0")
 
 (define libyuv-for-telegram-desktop
   (let ((commit "04821d1e7d60845525e8db55c7bcd41ef5be9406")
@@ -114,7 +114,7 @@
     (method git-fetch)
     (uri (git-reference
           (url "https://github.com/desktop-app/cmake_helpers.git")
-          (commit "c7e0493dea2b870fb1b8e26604201fdb9e8c1ee5")))
+          (commit "ec11fb3f8779cdee8e1348f80e941d6396dd2fe9")))
     (file-name
      (git-file-name "cmake-helpers-for-telegram-desktop" %telegram-version))
     (patches
@@ -122,31 +122,31 @@
      (search-patches "telegram-desktop-unbundle-cppgir.patch"))
     (sha256
      (base32
-      "1lzh5jlxss0p5n28d29y86z7pzlvmcq1kg9ijyrvm059xx08n1ri"))))
+      "1z85grkhsls9jzmv4zq9svc3vriraci043l7z2c2angxnhk3yr2r"))))
 
 (define codegen-for-telegram-desktop
   (origin
     (method git-fetch)
     (uri (git-reference
           (url "https://github.com/desktop-app/codegen.git")
-          (commit "7576bcd417d51b5d99ed1401d099a924fcf99237")))
+          (commit "9bb72708a77f81fad273a30292813def062fbb9d")))
     (file-name
      (git-file-name "codegen-for-telegram-desktop" %telegram-version))
     (sha256
      (base32
-      "1wj39mj5ar3f4famjp53ggkcajww8j6hgl36c77vjn68vm4sfx03"))))
+      "0p8615n1rr9g6n333m9v4r60xc84pd47n3c6nyfljhi6gszx4d1k"))))
 
 (define lib-base-for-telegram-desktop
   (origin
     (method git-fetch)
     (uri (git-reference
           (url "https://github.com/desktop-app/lib_base.git")
-          (commit "42b01c4726b25bb09bf16ad4d1503a7875483519")))
+          (commit "b842e6719abf6fc03f8dc4e550351467a51b75e3")))
     (file-name
      (git-file-name "lib-base-for-telegram-desktop" %telegram-version))
     (sha256
      (base32
-      "0z9sl55f3kj7pzqq27d6wb5nazfffhvninriy1cy8qc2mghmym3b"))))
+      "10v9mskq60r71dwg2x8sqyv401is15jzj501zbs4x7ybjn1lcmf2"))))
 
 (define lib-crl-for-telegram-desktop
   (origin
@@ -189,12 +189,12 @@
     (method git-fetch)
     (uri (git-reference
           (url "https://github.com/desktop-app/lib_rpl.git")
-          (commit "9a3ce435f4054e6cbd45e1c6e3e27cfff515c829")))
+          (commit "f4eb411668573d32fc430e27260728be0376ea6c")))
     (file-name
      (git-file-name "lib-rpl-for-telegram-desktop" %telegram-version))
     (sha256
      (base32
-      "02g84i1d1hb5kqnhfr90fnw8nq1khqky95x52v2kx8zz05i1r8vs"))))
+      "1njhm42b5w6f7hkf5aiczli5jir5s2lkbyhn4lv3y2jd13frfvaw"))))
 
 (define lib-spellcheck-for-telegram-desktop
   (origin
@@ -239,12 +239,12 @@
     (method git-fetch)
     (uri (git-reference
           (url "https://github.com/desktop-app/lib_ui.git")
-          (commit "3e254ffe1bc1fce081d56fbf8c2c9d7f1218bd3d")))
+          (commit "1c2542de5ad3d0d42fdeba3ac65742b81965eec6")))
     (file-name
      (git-file-name "lib-ui-for-telegram-desktop" %telegram-version))
     (sha256
      (base32
-      "0glixlmik6afbpyp80nc3nm79bjj2zbnk3dm1zx717bklh0x6f5p"))))
+      "00ixfw8hhja6q0j3hrwilmffqr2zmp8njz0ycgi9kxgi7yq58f0q"))))
 
 (define lib-webrtc-for-telegram-desktop
   (origin
@@ -263,12 +263,12 @@
     (method git-fetch)
     (uri (git-reference
           (url "https://github.com/desktop-app/lib_webview.git")
-          (commit "eae72ff70db2de76c344ca5ccd208c1841a67a0e")))
+          (commit "c998e31342f0a9c1dc2192dee35df7f9dff4bed4")))
     (file-name
      (git-file-name "lib-webview-for-telegram-desktop" %telegram-version))
     (sha256
      (base32
-      "095zrnyb4ywj64dd29hf8173k9mn59zsvamjilz3ym2wms47cg4x"))))
+      "0nag7bsv9z41wjdpsd4zir32akb64ixfxln0j4351wmz3d7y17ix"))))
 
 (define tgcalls-for-telegram-desktop
   (origin
@@ -506,7 +506,7 @@ support for high performance Telegram Bot creation.")
        (file-name
         (git-file-name name version))
        (sha256
-        (base32 "1p0mmivz48ab56qfc661l20p1gp1zk4rndaqv8zi7vzq3i5m6z8f"))
+        (base32 "09c85ak3phxppibgv7vf6xh0x47xs0v1rqz2qz8dd22h6lidi98v"))
        (patches
         (search-patches
          ;; Make it compatible with GCC 11.
