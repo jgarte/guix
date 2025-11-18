@@ -4,13 +4,13 @@ Date: Fri, 27 Sep 2024 00:44:07 +0400
 Subject: [PATCH] portal-impl: Check if there are any configuration files in XDG_DESKTOP_PORTAL_DIR before exiting configuration search
 
 ---
- src/portal-impl.c | 5 ++---
+ src/xdp-portal-impl.c | 5 ++---
  1 file changed, 2 insertions(+), 3 deletions(-)
 
-diff --git a/src/portal-impl.c b/src/portal-impl.c
+diff --git a/src/xdp-portal-impl.c b/src/xdp-portal-impl.c
 index 8c1fd53..8708409 100644
---- a/src/portal-impl.c
-+++ b/src/portal-impl.c
+--- a/src/xdp-portal-impl.c
++++ b/src/xdp-portal-impl.c
 @@ -438,9 +438,8 @@ load_portal_configuration (gboolean opt_verbose)
  
    if (portal_dir != NULL)

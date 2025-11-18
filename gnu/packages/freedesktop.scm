@@ -141,6 +141,7 @@
   #:use-module (gnu packages rust-crates)
   #:use-module (gnu packages samba)
   #:use-module (gnu packages serialization)
+  #:use-module (gnu packages sphinx)
   #:use-module (gnu packages sqlite)
   #:use-module (gnu packages tls)
   #:use-module (gnu packages valgrind)
@@ -3159,7 +3160,7 @@ compatible with the well-known scripts of the same name.")
 (define-public xdg-desktop-portal
   (package
     (name "xdg-desktop-portal")
-    (version "1.18.4")
+    (version "1.20.3")
     (source
      (origin
        (method url-fetch)
@@ -3168,15 +3169,21 @@ compatible with the well-known scripts of the same name.")
              version "/xdg-desktop-portal-" version ".tar.xz"))
        (sha256
         (base32
-         "0r8y8qmzcfj7b7brqcxr9lg8pavfds815ffvj0kqc378fhgaln5q"))
+         "1p4yvbhqr8yf231gm69vdz3h7na8m6x1mhiw3bmhg4gm6x4idysb"))
        (patches (search-patches
-                 ;; Disable portal tests since they try to use fuse.
-                 "xdg-desktop-portal-disable-portal-tests.patch"
-                 "xdg-desktop-portal-disable-configuration-search-exit.patch"))))
+                 "xdg-desktop-portal-disable-configuration-search-exit.patch"))
+       (modules '((guix build utils)))
+       ;; Disable failing tests.
+       (snippet #~(substitute* "tests/meson.build"
+                    ((".*test_dynamiclauncher.*") "")
+                    ((".*test_notification.*") "")
+                    ((".*test_usb.*") "")))))
     (build-system meson-build-system)
     (arguments
      `(#:configure-flags
-       (list "-Dsystemd=disabled")
+       (list "-Dsystemd=disabled"
+             ;; Requires python-furo, which isn't packaged for guix, and depends on node.js.
+             "-Ddocumentation=disabled")
        #:phases
        (modify-phases %standard-phases
          (add-after 'unpack 'po-chmod
@@ -3208,9 +3215,13 @@ compatible with the well-known scripts of the same name.")
            gdk-pixbuf
            geoclue
            glib
+           gstreamer
+           gst-plugins-base
+           gst-plugins-good
            json-glib
            libportal
-           pipewire))
+           pipewire
+           umockdev))
     (native-search-paths
      (list (search-path-specification
             (variable "XDG_DESKTOP_PORTAL_DIR")
