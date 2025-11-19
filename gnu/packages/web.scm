@@ -79,6 +79,7 @@
 ;;; Copyright © 2025 Philippe Swartvagher <phil.swart@gmx.fr>
 ;;; Copyright © 2025 pinoaffe <pinoaffe@gmail.com>
 ;;; Copyright © 2025 gemmaro <gemmaro.dev@gmail.com>
+;;; Copyright © 2025 Igorj Gorjaĉev <igor@goryachev.org>
 ;;;
 ;;; This file is part of GNU Guix.
 ;;;
@@ -9990,6 +9991,30 @@ the Fediring.")
      "This package provides awslogs, a simple command line tool to download
 and read AWS CloudWatch logs.")
     (license license:bsd-3)))
+
+(define-public lexbor
+  (package
+    (name "lexbor")
+    (version "2.6.0")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/lexbor/lexbor")
+                    (commit (string-append "v" version))))
+              (file-name (git-file-name name version))
+              (sha256
+               (base32
+                "033hna4b9lh0675vri140nhnqbyj4vsa02j5r17fmdza6594islp"))))
+    (build-system cmake-build-system)
+    (arguments
+     (list #:configure-flags #~(list "-DLEXBOR_BUILD_TESTS=ON"
+                                     "-DLEXBOR_BUILD_TESTS_CPP=ON")))
+    (home-page "https://lexbor.com/")
+    (synopsis "Web browser engine and software library")
+    (description
+     "This package provides lexbor, a web browser engine available as
+a software library.")
+    (license license:asl2.0)))
 
 (define-public orcania
   (package
