@@ -76,7 +76,8 @@
               (sha256
                (base32
                 "14kryyn8b88n8i91h2ng3b1s6sz7423gdzp8c1i5dcynk9r6wpwm"))
-              (patches (search-patches "curl-use-ssl-cert-env.patch"))))
+              ;; (patches (search-patches "curl-use-ssl-cert-env.patch"))
+              ))
     (outputs '("out"
                "doc"))                  ;1.2 MiB of man3 pages
     (build-system gnu-build-system)
@@ -130,7 +131,9 @@
                   (display "1501\n" port))
                 (close port)))))))
     (native-inputs
-     (list nghttp2 perl pkg-config python-minimal-wrapper))
+     (list nghttp2 perl pkg-config python-minimal-wrapper
+           openssl ;; for tests
+           ))
     (inputs
      (list gnutls libidn libssh2 libpsl mit-krb5 `(,nghttp2 "lib") zlib))
     (native-search-paths
