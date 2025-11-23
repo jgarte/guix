@@ -83,6 +83,7 @@
 ;;; Copyright © 2025 Ricardo Wurmus <rekado@elephly.net>
 ;;; Copyright © 2025 Andrew Wong <wongandj@icloud.com>
 ;;; Copyright © 2025 Hugo Buddelmeijer <hugo@buddelmeijer.nl>
+;;; Copyright © 2025 Luca Kredel <luca.kredel@web.de>
 ;;;
 ;;; This file is part of GNU Guix.
 ;;;
@@ -120,6 +121,7 @@
   #:use-module (gnu packages)
   #:use-module (gnu packages bash)
   #:use-module (gnu packages admin)
+  #:use-module (gnu packages audio)
   #:use-module (gnu packages autotools)
   #:use-module (gnu packages base)
   #:use-module (gnu packages bison)
@@ -134,6 +136,7 @@
   #:use-module (gnu packages documentation)
   #:use-module (gnu packages engineering)
   #:use-module (gnu packages flex)
+  #:use-module (gnu packages fonts)
   #:use-module (gnu packages fontutils)
   #:use-module (gnu packages freedesktop)
   #:use-module (gnu packages fribidi)
@@ -146,6 +149,7 @@
   #:use-module (gnu packages gperf)
   #:use-module (gnu packages gtk)
   #:use-module (gnu packages gnome)
+  #:use-module (gnu packages hardware)
   #:use-module (gnu packages haskell-check)
   #:use-module (gnu packages haskell-web)
   #:use-module (gnu packages haskell-xyz)
@@ -4838,3 +4842,51 @@ configure input, and customize Wayfire plugins.")
      "A drop-in replacement for the wlroots scene API that allows wayland
 compositors to render surfaces with eye-candy effects.")
     (license license:expat)))
+
+(define-public noctalia-shell-minimal
+  (package
+    (name "noctalia-shell-minimal")
+    (version "3.4.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/noctalia-dev/noctalia-shell")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1y10zbafq4n6jjwm1r78dn63zrgmrvikbbcdy8flswk75zs2sfbr"))))
+    (build-system copy-build-system)
+    (arguments
+     `(#:install-plan `(("." "etc/xdg/quickshell/noctalia-shell/"
+                         #:exclude ("README.md" "flake.*"
+                                    "nix/"
+                                    ".gitignore"
+                                    "shell.nix"
+                                    ".github/"
+                                    "LICENSE")))))
+    (propagated-inputs (list quickshell font-inter font-google-roboto
+                             brightnessctl))
+    (synopsis
+     "Sleek and minimal desktop shell thoughtfully crafted for Wayland")
+    (description
+     "A beautiful, minimal desktop shell for Wayland that actually gets out of
+     your way.  Built on Quickshell with a warm lavender aesthetic that you
+     can easily customize to match your vibe.")
+    (home-page "https://docs.noctalia.dev/")
+    (license license:expat)))
+
+(define-public noctalia-shell
+  (package
+    (inherit noctalia-shell-minimal)
+    (name "noctalia-shell")
+    (propagated-inputs (modify-inputs (package-propagated-inputs
+                                       noctalia-shell-minimal)
+                         (append python
+                                 evolution-data-server
+                                 matugen
+                                 ddcutil
+                                 cava
+                                 wlsunset
+                                 cliphist
+                                 xdg-desktop-portal)))))
