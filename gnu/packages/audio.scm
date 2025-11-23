@@ -4640,6 +4640,20 @@ classes) that provide a common cross-platform API for realtime MIDI
 input/output.")
     (license license:expat)))
 
+(define-public rtmidi-next
+  (package/inherit rtmidi
+    (name "rtmidi-next")
+    (version "6.0.0")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                     (url "https://github.com/thestk/rtmidi")
+                     (commit version)))
+              (file-name (git-file-name name version))
+              (sha256
+               (base32
+                "0ps68likvvy3vgm3c9r9l2d3ywwzzdidpwf0m0bhwm0zmbfy57ng"))))))
+
 (define-public rtmidi-4.0
   (package
     (inherit rtmidi)

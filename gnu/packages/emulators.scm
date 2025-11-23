@@ -3721,6 +3721,196 @@ hardware states and PS2 system memory.  This allows you to play PS2 games on
 your PC, with many additional features and benefits.")
     (license license:gpl3+)))
 
+(define-public rpcs3
+  ;; At this point, we are stuck at an ld error where rpcs3 wants symbols from
+  ;; wolfssl that don't exist:
+  ;; ld: ...in function `rpcn::rpcn_client::rpcn_thread()':
+  ;; .../rpcs3/Emu/NP/rpcn_client.cpp:1134:(.text+0xb842): undefined reference
+  ;; to `wolfSSL_write_dup'
+  (package
+    (name "rpcs3")
+    (version "0.0.38")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+              (url "https://github.com/RPCS3/rpcs3")
+              (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0dwrfjs9b3ldwyn68nmyf0qip4hm1w8c3picdl3zk7z76j7rrhal"))))
+    (build-system cmake-build-system)
+    (arguments
+     (list
+      #:configure-flags
+      #~(list
+         "-DCMAKE_CXX_FLAGS=-fexceptions"
+         ;; -fexceptions is needed to compile part of yaml-cpp
+         "-DUSE_NATIVE_INSTRUCTIONS=ON"
+         ;; "USE_NATIVE_INSTRUCTIONS makes rpcs3 compile with -march=native,
+         ;; which is useful for local builds, but not good for packages."
+         "-DWITH_LLVM=ON" ;; "Enable usage of LLVM library"
+         "-DBUILD_LLVM=OFF" ;; "Build LLVM from git submodule"
+         "-DSTATIC_LINK_LLVM=OFF"
+         ;; "Link against LLVM statically. This will get set to=ON if you
+         ;; build LLVM from the submodule."
+         "-DUSE_FAUDIO=ON" ;; "FAudio audio backend"
+         "-DUSE_LIBEVDEV=ON" ;; "libevdev-based joystick support"
+         "-DUSE_DISCORD_RPC=OFF" ;; "Discord rich presence integration"
+         "-DUSE_VULKAN=ON" ;; "Vulkan render backend"
+         "-DUSE_PRECOMPILED_HEADERS=OFF" ;; "Use precompiled headers"
+         "-DUSE_SDL=ON" ;; "Enables SDL input handler"
+         "-DUSE_SYSTEM_CUBEB=ON"
+         "-DUSE_SYSTEM_CURL=ON"
+         "-DUSE_SYSTEM_FAUDIO=ON"
+         "-DUSE_SYSTEM_FFMPEG=ON"
+         "-DUSE_SYSTEM_FLATBUFFERS=ON"
+         "-DUSE_SYSTEM_GLSLANG=ON"
+         "-DUSE_SYSTEM_HIDAPI=ON"
+         "-DUSE_SYSTEM_LIBPNG=ON"
+         "-DUSE_SYSTEM_LIBUSB=ON"
+         "-DUSE_SYSTEM_MINIUPNPC=ON"
+         "-DUSE_SYSTEM_MVK=OFF"         ;relevant only for mac builds
+         "-DUSE_SYSTEM_OPENAL=ON"
+         "-DUSE_SYSTEM_OPENCV=ON"
+         "-DUSE_SYSTEM_PUGIXML=ON"
+         "-DUSE_SYSTEM_RTMIDI=ON"
+         "-DUSE_SYSTEM_SDL=ON"
+         "-DUSE_SYSTEM_VULKAN_MEMORY_ALLOCATOR=ON"
+         "-DUSE_SYSTEM_WOLFSSL=OFF"
+         ;; De-vendoring of WolfSSL is implemented wrong, as the codebase
+         ;; still assumes WoldSSL is compiled with specific baked-in options.
+         ;; So, we hard-devendor by including the source code.
+         "-DUSE_SYSTEM_ZLIB=ON"
+         "-DUSE_SYSTEM_ZSTD=ON"
+         "-DHAS_MEMORY_BREAKPOINTS=OFF"
+         ;; "Add support for memory breakpoints to the interpreter"
+         "-DUSE_LTO=ON" ;; "Use LTO for building"
+         "-DBUILD_RPCS3_TESTS=ON" ;; "Build RPCS3 unit tests."
+         "-DRUN_RPCS3_TESTS=ON"
+         ;; "Run RPCS3 unit tests. Requires BUILD_RPCS3_TESTS"
+         "-DUSE_GAMEMODE=OFF"
+         ;; "Choose whether to enable GameMode features or not."
+         ;; Off, for now, because GameMode requires systemd to work.
+         )
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'add-some-submodules
+            ;; TODO: Remove as many of these as possible.
+            (lambda _
+              (with-directory-excursion "3rdparty"
+                (rmdir "fusion/fusion")
+                (symlink #$(this-package-native-input "fusion-checkout")
+                         "fusion/fusion")
+                (rmdir "SoundTouch/soundtouch")
+                (symlink #$(this-package-native-input
+                            "rpcs3-soundtouch-checkout")
+                         "SoundTouch/soundtouch")
+                (rmdir "asmjit/asmjit")
+                (symlink #$(package-source
+                            (this-package-native-input "asmjit"))
+                         "asmjit/asmjit")
+                (rmdir "yaml-cpp/yaml-cpp")
+                (symlink #$(this-package-native-input
+                            "rpcs3-yaml-cpp-checkout")
+                         "yaml-cpp/yaml-cpp")
+                (rmdir "stblib/stb")
+                (symlink #$(package-source
+                            (this-package-native-input "stb"))
+                         "stblib/stb")
+                (rmdir "wolfssl/wolfssl")
+                (symlink #$(package-source
+                            (this-package-native-input "wolfssl"))
+                         "wolfssl/wolfssl")))))))
+    (inputs
+     (append
+      (list               ;"Base" packages according to BUILDING.md
+       sdl3 ;only if USE_FAUDIO or USE_SDL
+       vulkan-validationlayers
+       qtbase
+       qtdeclarative
+       qtmultimedia
+       qtsvg
+       pulseaudio
+       openal
+       glew
+       zlib
+       libedit
+       eudev
+       libevdev
+       jack-2
+       llvm-18
+       spirv-tools
+       ;; These two are from 3rdparty/CMakeLists.txt
+       vulkan-loader                    ;for libvulkan.so
+       wayland
+       mesa
+       glu
+       libglvnd)
+      (list               ;de-vendored via configure flags
+       cubeb
+       curl
+       faudio
+       ;; RPCS3 uses symbols that are deprecated in ffmpeg 8.
+       ;; See https://github.com/RPCS3/rpcs3/issues/17461
+       ffmpeg-6
+       (@ (gnu packages serialization) flatbuffers)
+       glslang
+       hidapi
+       libpng
+       libusb
+       miniupnpc-for-rpcs3
+       (@ (gnu packages image-processing) opencv)
+       pugixml-for-rpcs3
+       rtmidi-next
+       vulkan-memory-allocator
+       `(,zstd "lib"))))
+    (native-inputs
+     (append
+      (list
+       pkg-config
+       googletest
+       (@ (gnu packages version-control) git))
+      (list                             ; de-vendored via source insertion
+       asmjit
+       (origin
+         ;; TODO: package fusion.
+         (method git-fetch)
+         (uri (git-reference
+                (url "https://github.com/xioTechnologies/Fusion")
+                (commit "v1.2.9")))
+         (file-name "fusion-checkout")
+         (sha256
+          (base32 "0k5p9fc3zg49c9l8cfm08sgnzwkbz2brv7yfwsly2yfipl38w6xx")))
+       (origin
+         ;; RPCS3 uses a specialized version of SoundTouch.
+         (method git-fetch)
+         (uri (git-reference
+                (url "https://github.com/RPCS3/soundtouch")
+                (commit "3982730833b6daefe77dcfb32b5c282851640c17")))
+         (file-name "rpcs3-soundtouch-checkout")
+         (sha256
+          (base32 "07q514mx69jkrz7i58c45iwj3zql88vdsa1sah7immwr1005i91y")))
+       ;; TODO: Instead, just make stb public.
+       (@@ (gnu packages stb) stb)
+       ;; RPCS3 wants wolfSSL compiled with special options that might not be
+       ;; good for other packages.
+       wolfssl
+       (origin
+         ;; RPCS3 uses a specialized version of yaml-cpp.
+         (method git-fetch)
+         (uri (git-reference
+                (url "https://github.com/RPCS3/yaml-cpp")
+                (commit "456c68f452da09d8ca84b375faa2b1397713eaba")))
+         (file-name "rpcs3-yaml-cpp-checkout")
+         (sha256
+          (base32 "0spp91yz1bvr9dljc7zgjf2sqw49d8b9yinlncykjwzxm7ap7jys"))))))
+    (home-page "https://rpcs3.net/")
+    (synopsis "PlayStation 3 emulator")
+    (description "RPCS3 is a multi-platform open-source emulator and debugger
+for the Sony PlayStation 3 (PS3).")
+    (license license:gpl2)))
+
 (define-public gens-gs
   (package
     (name "gens-gs")
