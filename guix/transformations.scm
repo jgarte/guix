@@ -236,6 +236,43 @@ current 'gnutls' package, after which version 3.5.4 is grafted onto them."
           (rewrite obj)
           obj))))
 
+(define (evaluate-replacement-properties specs)
+  "Parse SPECS, a list of strings like \"property-name=property-value\" and
+return a list of symbol/value pairs as expected by the properties alist."
+  (define not-equal
+    (char-set-complement (char-set #\=)))
+
+  (map (lambda (spec)
+         (match (string-tokenize spec not-equal)
+           ((property-name property-value)
+            (cons (string->symbol property-name)
+                  property-value))
+           (x
+            (raise (formatted-message
+                    (G_ "invalid property specification: ~s")
+                    spec)))))
+       specs))
+
+(define (transform-package-properties replacement-specs)
+  "Return a procedure that, when passed a package, replaces its properties
+according to REPLACEMENT-SPECS.  REPLACEMENT-SPECS is a list of strings like
+\"property-name=property-value\" meaning that, the property of name
+\"property-name\" must be created if it does not already exists, and its value
+set to \"property-value\" in any case."
+  (lambda (obj)
+    (if (package? obj)
+        (package/inherit obj
+          (properties
+           (fold
+            (lambda (prop properties)
+              (let ((property-name (car prop))
+                    (property-value (cdr prop)))
+                (alist-cons property-name property-value
+                            (alist-delete property-name properties))))
+            (package-properties obj)
+            (evaluate-replacement-properties replacement-specs))))
+        obj)))
+
 (define %not-equal
   (char-set-complement (char-set #\=)))
 
@@ -994,6 +1031,7 @@ are replaced by the specified upstream version."
   `((with-source . ,transform-package-source)
     (with-input  . ,transform-package-inputs)
     (with-graft  . ,transform-package-inputs/graft)
+    (with-property  . ,transform-package-properties)
     (with-branch . ,transform-package-source-branch)
     (with-commit . ,transform-package-source-commit)
     (with-git-url . ,transform-package-source-git-url)
@@ -1053,6 +1091,8 @@ external resources."
                   (parser 'with-source))
           (option '("with-input") #t #f
                   (parser 'with-input))
+          (option '("with-property") #t #f
+                  (parser 'with-property))
           (option '("with-graft") #t #f
                   (parser 'with-graft))
           (option '("with-branch") #t #f
@@ -1116,6 +1156,9 @@ building for ~a instead of ~a, so tuning cannot be guessed~%")
   (display (G_ "
       --with-graft=PACKAGE=REPLACEMENT
                          graft REPLACEMENT on packages that refer to PACKAGE"))
+  (display (G_ "
+      --with-property=PROPERTY=VALUE
+                         set property PROPERTY to VALUE"))
   (display (G_ "
       --with-branch=PACKAGE=BRANCH
                          build PACKAGE from the latest commit of BRANCH"))
