@@ -37,6 +37,7 @@
   #:use-module (guix combinators)
   #:use-module (guix scripts)
   #:use-module ((guix scripts build) #:select (%standard-build-options))
+  #:use-module (guix build-system)
   #:use-module (guix download)
   #:use-module (guix ui)
   #:use-module (guix packages)
@@ -622,6 +623,123 @@ Return the new origin S-expression or #f if transformation isn't applicable."
 
 
 ;;;
+;;; python-build-system->pyproject-build-system
+;;;
+
+(define (find-build-system-use location str)
+  "Find the build-system field in STR and return its properties and value."
+  (let ((exp (call-with-input-string str read-with-comments)))
+    (match exp
+      (('build-system value)
+       (list (source-properties->location (source-properties exp)) value))
+      (_ #f))))
+
+(define (transform-build-system-field str)
+  "Transform the build-system field from python to pyproject."
+  (let ((exp (call-with-input-string str read-with-comments)))
+    (match exp
+      ('python-build-system
+       (object->string* 'pyproject-build-system 0))
+      (_ str))))
+
+(define (transform-native-inputs-field location str current-inputs)
+  "Transform the native-inputs field, adding pyproject dependencies."
+  (let ((exp (call-with-input-string str read-with-comments)))
+    (match exp
+      (('native-inputs ('list args ...))
+       (object->string*
+        `(native-inputs
+          (list ,@args
+                ,@(if (not (member 'python-pytest args))
+                      '(python-pytest)
+                      '())
+                ,@(if (not (member 'python-setuptools-next args))
+                      '(python-setuptools-next)
+                      '())))
+        (location-column location)))
+
+      (_
+       ;; No native-inputs or complex expression
+       str))))
+
+(define* (python->pyproject package
+                           #:key
+                           (policy 'safe)
+                           (edit-expression edit-expression))
+  "Transform PACKAGE from python-build-system to pyproject-build-system."
+
+  ;; Check if this package uses python-build-system
+  (when (and (package-build-system package)
+             (eq? (build-system-name (package-build-system package))
+                  'python))
+
+    ;; Transform build-system field
+    (match (package-field-location package 'build-system)
+      (#f #f)  ; Might be inherited
+      (location
+       (edit-expression
+        (location->source-properties (absolute-location location))
+        (lambda (str)
+          (info location
+                (G_ "transforming from python-build-system to pyproject-build-system~%"))
+          (transform-build-system-field str)))))
+
+    ;; Handle native-inputs
+    (let ((current-native-inputs (package-native-inputs package)))
+      (match (package-field-location package 'native-inputs)
+        (#f
+         ;; No native-inputs field exists, need to add one
+         ;; This is tricky - we need to insert it after build-system
+         (when (package-field-location package 'build-system)
+           (let ((previous (package-field-location package 'build-system)))
+             (edit-expression
+              (location->source-properties
+               (absolute-location
+                (location (location-file previous)
+                          (+ (location-line previous) 1)
+                          0)))
+              (lambda (str)
+                (if (string-prefix? "(arguments" (string-trim str) )
+                    (string-append str "
+    (native-inputs (list python-pytest python-setuptools))")
+                    (string-append "\
+(native-inputs (list python-pytest python-setuptools))\n" str)))))))
+
+        (location
+         ;; Transform existing native-inputs
+         (edit-expression
+          (location->source-properties (absolute-location location))
+          (lambda (str)
+            (let ((exp (call-with-input-string str read-with-comments)))
+              (match exp
+                (('list items ...)
+                 (let ((has-pytest? (member 'python-pytest items))
+                       (has-setuptools? (member 'python-setuptools items))
+                       (has-wheel? (member 'python-wheel items)))
+                   (if (and has-pytest? has-setuptools? has-wheel?)
+                       str  ; Already has both
+                       (object->string*
+                        `(list ,@items
+                               ;; ,@(if has-pytest?
+                               ;;       '()
+                               ;;       '(python-pytest))
+                               ,@(if has-setuptools?
+                                     '()
+                                     '(python-setuptools))
+                               ;; ,@(if has-wheel?
+                               ;;       '()
+                               ;;       '(python-wheel))
+                               )
+                        (location-column location)))))
+
+                (_
+                 ;; Complex expression, warn and skip
+                 (warning location
+                          (G_ "complex native-inputs expression, manual intervention needed~%"))
+                 str))))))))))
+
+
+;;;
 ;;; Options.
 ;;;
 
@@ -651,6 +769,7 @@ Return the new origin S-expression or #f if transformation isn't applicable."
                                 ("arguments" gexpify-package-arguments)
                                 ("format" format-package-definition)
                                 ("git-source" url-fetch->git-fetch)
+                                ("pyproject" python->pyproject)
                                 (_ (leave (G_ "~a: unknown styling~%")
                                           arg)))
                               result)))

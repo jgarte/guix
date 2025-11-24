@@ -269,7 +269,13 @@ ERROR-PROCEDURE if both attempts fail."
           (git->origin repository
                        (peekable-lambda (version) version)
                        version))
-        error-procedure))))
+        (lambda (key . args)
+          (catch 'git-error
+                 (lambda ()
+                   (git->origin repository
+                                (peekable-lambda (version) version)
+                                (string-append "release-" version)))
+                 error-procedure))))))
 
 (define %spdx-license-identifiers
   ;; https://spdx.org/licenses/
