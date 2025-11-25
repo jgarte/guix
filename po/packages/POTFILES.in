@@ -5,6 +5,7 @@ gnu/packages/abiword.scm
 gnu/packages/accessibility.scm
 gnu/packages/acct.scm
 gnu/packages/acl.scm
+gnu/packages/acr.scm
 gnu/packages/ada.scm
 gnu/packages/admin.scm
 gnu/packages/adns.scm
