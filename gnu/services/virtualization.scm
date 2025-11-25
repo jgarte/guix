@@ -1885,6 +1885,7 @@ is added to the OS specified in CONFIG."
   (let ((image       (hurd-vm-configuration-image config))
         (qemu        (hurd-vm-configuration-qemu config))
         (memory-size (hurd-vm-configuration-memory-size config))
+        (type        (hurd-vm-configuration-type config))
         (options     (hurd-vm-configuration-options config))
         (id          (hurd-vm-configuration-id config))
         (net-options (hurd-vm-configuration-net-options config))
@@ -1895,6 +1896,9 @@ is added to the OS specified in CONFIG."
       ;; "Bad ram pointer" issues: <https://issues.guix.gnu.org/66053>.
       #~(append (list #$(file-append qemu "/bin/qemu-system-x86_64")
                       "-m" (number->string #$memory-size)
+                      #$@(if (eq? type 'hurd64-qcow2)
+                             '("-M" "q35")
+                             '())
                       #$@net-options
                       #$@options
                       "--hda" #+(system-image image)
