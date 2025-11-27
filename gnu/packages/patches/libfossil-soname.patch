@@ -1,0 +1,32 @@
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -78,11 +78,11 @@
+ # ^^^ todo/fixme: when building against a separate libsqlite, add it
+ # to $(LDFLAGS.libfossil.external)
+ LDFLAGS.libfossil = \
+   $(LDFLAGS.core) $(LDFLAGS.rpath) \
+   $(LDFLAGS.iconv) $(LDFLAGS.libfossil.external) $(LDFLAGS.configure)
+-LDFLAGS.libfossil.soname = # TODO: via configure script, a-la sqlite's handling
++LDFLAGS.libfossil.soname = -Wl,-soname,$(libfossil.dll).$(libfossil.dll.version)
+ LDFLAGS.libfossil.os-specific = \
+   @LDFLAGS_OUT_IMPLIB@
+ 
+ INSTALL        = @BIN_INSTALL@
+ INSTALL.noexec = $(INSTALL) -m 0644
+
+--- a/auto.def
++++ b/auto.def
+@@ -43,11 +43,11 @@
+ 
+ # autosetup interceps 'debug' and 'enable-debug' flags :/
+ #    prefix:=[get-env HOME /usr/local] -> "Installation prefix."
+ 
+ define FSL_PACKAGE_NAME "libfossil"
+-define FSL_LIBRARY_VERSION 0.6-ish
++define FSL_LIBRARY_VERSION 0.6.0
+ 
+ ########################################################################
+ # See if we can get the fossil schema version from the current
+ # checkout. If so, use that one, otherwise fall back to some
+ # hard-coded default. 2025-07-20: in all of libfossil's lifespan,
+

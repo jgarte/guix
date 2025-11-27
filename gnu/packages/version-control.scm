@@ -89,6 +89,7 @@
   #:use-module (guix deprecation)
   #:use-module (guix gexp)
   #:use-module (guix download)
+  #:use-module (guix fossil-download)
   #:use-module (guix git-download)
   #:use-module (guix hg-download)
   #:use-module (guix build-system cargo)
@@ -3562,6 +3563,52 @@ output of the @code{git} command.")
      "Recursively find the newest file in a file tree and print its
 modification time.")
     (license license:bsd-2)))
+
+(define-public libfossil
+  (let ((ci "6a75e63fa48dad1bf7fb806ed67f7823802540f1bded09b718953e17c223de33")
+        (revision "0"))
+    (package
+      (name "libfossil")
+      (version (git-version "0.6.0" revision ci))
+      (source
+       (origin
+         (method fossil-fetch)
+         (uri (fossil-reference
+               (uri "https://fossil.wanderinghorse.net/r/libfossil")
+               (version ci)))
+         (sha256
+          (base32 "0kffpqzq33ggfs1bvycdibv4m9rnyfhy3cnrm0jf9qq8f5bnkxyc"))
+         (patches (search-patches "libfossil-soname.patch"))))
+      (build-system gnu-build-system)
+      (arguments
+       (list #:configure-flags #~'("--disable-c++" "--no-debug" "--no-fnc")
+             #:validate-runpath? #f
+             #:tests? #f
+             #:phases
+             #~(modify-phases %standard-phases
+                 (add-after 'patch-source-shebangs 'patch-sh
+                   (lambda _
+                     (substitute* '("tools/make-amalgamation.bash")
+                       (("/bin/sh") (which "sh")))))
+                 (replace 'configure
+                   (lambda* (#:key (configure-flags '()) #:allow-other-keys)
+                     ;; The 'configure' script is not an autoconf script
+                     ;; and chokes on unrecognized options.
+                     (apply invoke "./configure"
+                            (string-append "--prefix=" #$output)
+                            configure-flags)))
+                 (replace 'check
+                   (lambda* (#:key tests? #:allow-other-keys)
+                     (when tests? (invoke "./f-sanity")))))))
+      (native-inputs (list fossil tcl))
+      (inputs (list zlib))
+      (home-page "https://fossil.wanderinghorse.net/r/libfossil")
+      (synopsis "Unofficial Fossil SCM Library API")
+      (description
+       "@code{libfossil} is an alternative interface into Fossil repositories,
+as opposed to a replacement for the core fossil application,
+intended for new ways to access and manipulate fossil repositories.")
+      (license license:bsd-2))))
 
 (define-public fnc
   (package
