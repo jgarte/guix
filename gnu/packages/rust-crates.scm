@@ -7911,7 +7911,7 @@
   (crate-source "glutin_wgl_sys" "0.6.1"
                 "0gng2810jb5x133lmy17qifjx6s90lnprm86afg7mfls505y0kic"))
 
-(define rust-glycin-3.0.4 rust-glycin-3)
+(define rust-glycin-3.0.7 rust-glycin-3)
 
 (define rust-glycin-common-1.0.3 rust-glycin-3)
 

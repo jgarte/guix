@@ -670,18 +670,18 @@ applications.")
 (define-public rust-glycin-3
   (package
     (name "rust-glycin")
-    (version "3.0.5")
+    (version "3.0.7")
     (source
      (origin
        (method git-fetch)
        (uri (git-reference
               (url "https://gitlab.gnome.org/GNOME/glycin.git")
               ;; Rust library version is different from the tagged version.
-              (commit "2.0.5")))
+              (commit "2.0.7")))
        (file-name (git-file-name name version))
        (sha256
         (base32
-         "0spaq0jq7ykz9apnywmknq87p1f9qh182gzx4a26igxxbx1jbfa6"))
+         "0v6szxk5h8a4b28xb0lrhqrq6b4vka2ha4qgpdp35f6c49v9pdyp"))
        (patches (search-patches "glycin-sandbox-Adapt-bwrap-invocation.patch"))))
     (build-system cargo-build-system)
     (arguments
