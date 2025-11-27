@@ -8687,6 +8687,9 @@ The example below denotes a version of gnu-standards to fetch:
 
 @end deftp
 
+For Fossil repositories, the module @code{(guix fossil-download)} defines
+the @code{fossil-fetch} origin method and @code{fossil-reference} data type.
+
 @node Defining Package Variants
 @section Defining Package Variants
 
