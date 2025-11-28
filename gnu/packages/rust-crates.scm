@@ -777,6 +777,10 @@
   (crate-source "assert_cmd" "2.0.8"
                 "0pjpsbhlg1b7ca94c3sn3gqyk8ylcximhc020553jx085v1gqd4q"))
 
+(define rust-assert-cmd-2.1.1
+  (crate-source "assert_cmd" "2.1.1"
+                "11dz6ljl8v9alh6mcbhdp0niibgxraxhibs24i1y1a8aacj6kfxw"))
+
 (define rust-assert-fs-1.1.2
   (crate-source "assert_fs" "1.1.2"
                 "0x3nj817l5kbpmr42habqv5i49rpxdpncmr86ix840knnkyv3zby"))
