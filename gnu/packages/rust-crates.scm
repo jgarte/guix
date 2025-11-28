@@ -4071,6 +4071,10 @@
   (crate-source "cyphernet" "0.5.2"
                 "1qb25qyp6lz2h8rh8radxj6bw1y7d4984sf65j01syjai1lr755c"))
 
+(define rust-dactyl-0.12.0
+  (crate-source "dactyl" "0.12.0"
+                "1wjwqq1g2vdzy4vwzvrrz201dqsrq1bhviwf80qm59r6qf3mjfyg"))
+
 (define rust-dactyl-0.9.1
   (crate-source "dactyl" "0.9.1"
                 "1r5a8mb5pqs7cgmsciqzxj2f7slrkaf2yly2frg387dkf65jqkca"))
