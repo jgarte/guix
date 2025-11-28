@@ -45,6 +45,7 @@
 ;;; Copyright © 2025 Samuel Sehnert <mail@buffersquid.com>
 ;;; Copyright © 2025 Julian Flake <julian@flake.de>
 ;;; Copyright © 2025 Ahmad Jarara <ajarara@fastmail.com>
+;;; Copyright © 2025 bdunahu <bdunahu@operationnull.com>
 ;;;
 ;;; This file is part of GNU Guix.
 ;;;
@@ -956,6 +957,43 @@ Features include:
 @item fast, written in Rust.
 @end enumerate\n")
     (license license:gpl3)))
+
+(define-public elkowars-wacky-widgets
+  (package
+    (name "elkowars-wacky-widgets")
+    (version "0.6.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+              (url "https://github.com/elkowar/eww")
+              (commit "65b64b3c492aabae1289fff63120187b535a30ab")))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0ihgcxppywpcp24zhws1if6h7cxbrq2vd53wyh36j5mxylpbi59w"))))
+    (build-system cargo-build-system)
+    (arguments
+     `(#:install-source? #f
+       #:phases
+       (modify-phases %standard-phases
+         (add-after 'unpack 'chdir
+           (lambda _
+             (delete-file "Cargo.lock")
+             (chdir "crates/eww"))))))
+    (inputs (cons* glib
+                   gdk-pixbuf
+                   gtk+
+                   gtk-layer-shell
+                   libdbusmenu
+                   (cargo-inputs 'elkowars-wacky-widgets)))
+    (native-inputs (list pkg-config))
+    (home-page "https://elkowar.github.io/eww")
+    (synopsis "A widget system that works in any window manager")
+    (description
+     "Eww (Elkowars Wacky Widgets) is a standalone widget system made in Rust that allows you to implement your own, custom widgets in any window manager.
+
+Configured in yuck, a language based around S-expressions and themed using CSS, it is easy to customize and provides all the flexibility you need!")
+    (license (list license:expat))))
 
 (define-public emacs-lsp-booster
   (package
