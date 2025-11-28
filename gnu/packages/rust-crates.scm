@@ -1764,6 +1764,10 @@
   (crate-source "browserslist-rs" "0.6.0"
                 "19l0prgnbx0cyqvjsf30ni7d87nkn8j0fj56fg259yvfh50if1ri"))
 
+(define rust-brunch-0.10.4
+  (crate-source "brunch" "0.10.4"
+                "1pbbwx8qjmgzd17gzagag94k2sy8c37jm65rgfjv65aacq632859"))
+
 (define rust-brunch-0.8.1
   (crate-source "brunch" "0.8.1"
                 "0qlvavpczq7dhgw6aqfp44yr3wa91wsgw6ry1gx285ii8c79av81"))
